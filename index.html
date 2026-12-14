@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultrasonic Parking Sensor · Course Project 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --ink: #1c2321;
+    --muted: #5d6662;
+    --line: #d6d0c3;
+    --teal: #0f5c4c;
+    --teal-soft: #e3eee9;
+    --red: #c8362b;
+    --amber: #e0a526;
+    --board: #1f6f8b;
+    --code-bg: #1c2321;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- header ---------- */
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 56px 0 40px;
+  }
+  .tag {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+  h1 {
+    font-size: clamp(36px, 6vw, 58px);
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    margin: 14px 0 18px;
+  }
+  .lede { font-size: 19px; color: var(--muted); max-width: 640px; }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 10px 28px;
+    margin-top: 28px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 14px;
+  }
+  .meta b { font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .btn {
+    display: inline-block;
+    padding: 11px 20px;
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    transition: background .15s, color .15s;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn.primary:hover { background: var(--ink); border-color: var(--ink); }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap {
+    display: flex; gap: 22px; overflow-x: auto;
+    padding-top: 12px; padding-bottom: 12px;
+    font-family: "IBM Plex Mono", monospace; font-size: 13px;
+  }
+  nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+  nav a:hover { color: var(--teal); }
+
+  /* ---------- sections ---------- */
+  section { padding: 56px 0 8px; }
+  .num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px; color: var(--teal);
+  }
+  h2 { font-size: 30px; letter-spacing: -.01em; margin: 4px 0 18px; }
+  h3 { font-size: 18px; margin: 26px 0 8px; }
+  p + p { margin-top: 12px; }
+  code {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .88em;
+    background: var(--teal-soft);
+    padding: 1px 5px;
+  }
+
+  .goal {
+    border-left: 4px solid var(--teal);
+    background: #fff;
+    padding: 20px 24px;
+    margin-top: 6px;
+  }
+
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #fff; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th {
+    font-family: "IBM Plex Mono", monospace; font-size: 12px;
+    text-transform: uppercase; letter-spacing: .05em;
+    color: var(--muted); background: #faf8f3;
+    border-bottom: 2px solid var(--ink);
+  }
+  td.pin { font-family: "IBM Plex Mono", monospace; font-weight: 600; white-space: nowrap; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+
+  /* ---------- diagram ---------- */
+  .diagram {
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 18px;
+    margin-top: 10px;
+  }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .caption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+  /* ---------- steps ---------- */
+  .steps { list-style: none; counter-reset: s; margin-top: 8px; }
+  .steps li {
+    counter-increment: s;
+    position: relative;
+    padding: 14px 0 14px 56px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .steps li::before {
+    content: counter(s, decimal-leading-zero);
+    position: absolute; left: 0; top: 13px;
+    font-family: "IBM Plex Mono", monospace; font-weight: 600;
+    color: var(--teal); font-size: 15px;
+  }
+  .formula {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 20px; font-weight: 600;
+    background: var(--ink); color: var(--paper);
+    padding: 18px 22px; margin: 18px 0 6px;
+    display: inline-block;
+  }
+
+  /* ---------- code ---------- */
+  pre {
+    background: var(--code-bg);
+    color: #e6e2d8;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 14px; line-height: 1.6;
+    padding: 22px 24px;
+    overflow-x: auto;
+    margin-top: 10px;
+  }
+  pre .k { color: #7fc8b4; }
+  pre .n { color: #f0b85a; }
+  pre .f { color: #9fb8f0; }
+  .copy-row { display: flex; justify-content: space-between; align-items: end; }
+  .copy {
+    font-family: "IBM Plex Mono", monospace; font-size: 12px;
+    background: none; border: 1px solid var(--ink); padding: 5px 10px; cursor: pointer;
+  }
+  .copy:hover { background: var(--ink); color: var(--paper); }
+
+  /* ---------- zones ---------- */
+  .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 14px; border: 2px solid var(--ink); }
+  .zone { padding: 20px 22px; }
+  .zone.alarm { background: #fbe9e6; border-right: 2px solid var(--ink); }
+  .zone.safe { background: var(--teal-soft); }
+  .zone .big { font-family: "IBM Plex Mono", monospace; font-size: 26px; font-weight: 600; }
+  .zone.alarm .big { color: var(--red); }
+  .zone.safe .big { color: var(--teal); }
+
+  /* ---------- footer ---------- */
+  footer {
+    margin-top: 64px;
+    border-top: 2px solid var(--ink);
+    padding: 28px 0 48px;
+    font-size: 14px; color: var(--muted);
+    font-family: "IBM Plex Mono", monospace;
+  }
+
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .zones { grid-template-columns: 1fr; }
+    .zone.alarm { border-right: none; border-bottom: 2px solid var(--ink); }
+    th, td { padding: 9px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="tag">Course Project 1 · Robotics / IoT</div>
+    <h1>Ultrasonic Parking Sensor</h1>
+    <p class="lede">An Arduino Uno measures distance with an ultrasonic sensor. When something comes closer than 50&nbsp;cm, a red LED lights up and a buzzer sounds.</p>
+    <div class="meta">
+      <span><b>Author:</b> Kunal Kavitha Anil</span>
+      <span><b>University:</b> Riga Nordic University</span>
+      <span><b>Tools:</b> Arduino Uno · Wokwi · C++</span>
+    </div>
+    <div class="actions">
+      <!-- Paste your Wokwi project link inside href="" below -->
+      <a class="btn primary" href="PASTE-YOUR-WOKWI-LINK-HERE" target="_blank" rel="noopener">Open simulation in Wokwi</a>
+      <a class="btn" href="sketch.ino" download>Download code</a>
+      <a class="btn" href="diagram.json" download>Download circuit</a>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#goal">01 Goal</a>
+    <a href="#parts">02 Components</a>
+    <a href="#circuit">03 Circuit</a>
+    <a href="#how">04 How it works</a>
+    <a href="#code">05 Code</a>
+    <a href="#testing">06 Testing</a>
+    <a href="#conclusion">07 Conclusion</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- 01 GOAL -->
+  <section id="goal">
+    <div class="num">01</div>
+    <h2>Goal</h2>
+    <div class="goal">
+      <p>Build a simple warning system that detects how far away an object is and warns the user when it gets too close, the same idea used in car parking sensors.</p>
+    </div>
+    <p style="margin-top:16px">The system has to:</p>
+    <ul style="margin:8px 0 0 22px">
+      <li>measure distance continuously using an HC-SR04 ultrasonic sensor</li>
+      <li>turn on a red LED and a buzzer when an object is closer than 50&nbsp;cm</li>
+      <li>stay silent when the path is clear</li>
+    </ul>
+  </section>
+
+  <!-- 02 COMPONENTS -->
+  <section id="parts">
+    <div class="num">02</div>
+    <h2>Components</h2>
+    <table>
+      <tr><th>Part</th><th>Qty</th><th>Purpose</th></tr>
+      <tr><td>Arduino Uno</td><td>1</td><td>The microcontroller that runs the program</td></tr>
+      <tr><td>HC-SR04 ultrasonic sensor</td><td>1</td><td>Measures distance using sound waves</td></tr>
+      <tr><td>Piezo buzzer</td><td>1</td><td>Makes the warning sound</td></tr>
+      <tr><td>Red LED</td><td>1</td><td>Gives a visual warning</td></tr>
+      <tr><td>220&nbsp;Ω resistor</td><td>1</td><td>Limits the current so the LED doesn't burn out</td></tr>
+      <tr><td>Jumper wires</td><td>9</td><td>Connect everything together</td></tr>
+    </table>
+  </section>
+
+  <!-- 03 CIRCUIT -->
+  <section id="circuit">
+    <div class="num">03</div>
+    <h2>Circuit</h2>
+    <p>Each part needs two connections: one to a signal or power pin, and one back to GND so the current can flow in a loop.</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 860 470" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono, monospace" font-size="13">
+        <!-- HC-SR04 -->
+        <rect x="30" y="30" width="230" height="110" rx="6" fill="#2b5b8a"/>
+        <circle cx="90" cy="78" r="30" fill="#c9ced3" stroke="#8b939a" stroke-width="5"/>
+        <circle cx="200" cy="78" r="30" fill="#c9ced3" stroke="#8b939a" stroke-width="5"/>
+        <text x="145" y="52" fill="#fff" text-anchor="middle" font-size="11">HC-SR04</text>
+        <g fill="#fff" font-size="11" text-anchor="middle">
+          <text x="100" y="132">VCC</text><text x="135" y="132">TRIG</text><text x="170" y="132">ECHO</text><text x="205" y="132">GND</text>
+        </g>
+
+        <!-- Buzzer -->
+        <circle cx="440" cy="80" r="42" fill="#1c2321"/>
+        <circle cx="440" cy="80" r="10" fill="#444"/>
+        <text x="440" y="20" text-anchor="middle" fill="#1c2321">BUZZER</text>
+        <text x="425" y="140" text-anchor="middle" fill="#1c2321" font-size="11">−</text>
+        <text x="455" y="140" text-anchor="middle" fill="#1c2321" font-size="11">+</text>
+
+        <!-- LED + resistor -->
+        <path d="M640 55 a18 18 0 0 1 36 0 v40 h-36z" fill="#c8362b"/>
+        <text x="658" y="20" text-anchor="middle" fill="#1c2321">LED</text>
+        <text x="637" y="125" text-anchor="end" fill="#1c2321" font-size="11">C</text>
+        <text x="678" y="110" text-anchor="start" fill="#1c2321" font-size="11">A</text>
+        <rect x="715" y="106" width="70" height="20" rx="8" fill="#d9b98a" stroke="#1c2321"/>
+        <text x="750" y="150" text-anchor="middle" fill="#1c2321" font-size="11">220 Ω</text>
+
+        <!-- Arduino -->
+        <rect x="160" y="300" width="560" height="150" rx="8" fill="#1f6f8b"/>
+        <text x="440" y="400" fill="#fff" text-anchor="middle" font-size="22" font-weight="600">ARDUINO UNO</text>
+        <g fill="#fff" font-size="12" text-anchor="middle">
+          <text x="260" y="328">GND</text>
+          <text x="360" y="328">D10</text>
+          <text x="410" y="328">D9</text>
+          <text x="480" y="328">D8</text>
+          <text x="560" y="328">D7</text>
+          <text x="330" y="440">5V</text>
+        </g>
+
+        <!-- wires -->
+        <g fill="none" stroke-width="3" stroke-linejoin="round">
+          <!-- VCC to 5V (red, around left) -->
+          <path d="M100 140 V460 H330 V448" stroke="#c8362b"/>
+          <!-- TRIG to D9 -->
+          <path d="M135 140 V250 H410 V310" stroke="#2f9e5b"/>
+          <!-- ECHO to D10 -->
+          <path d="M170 140 V230 H360 V310" stroke="#e0a526"/>
+          <!-- sensor GND -->
+          <path d="M205 140 V200 H260 V310" stroke="#1c2321"/>
+          <!-- buzzer - to GND -->
+          <path d="M425 122 V180 H260" stroke="#1c2321"/>
+          <!-- buzzer + to D8 -->
+          <path d="M455 122 V270 H480 V310" stroke="#7a4fb0"/>
+          <!-- LED A to resistor -->
+          <path d="M671 95 V116 H715" stroke="#2f9e5b"/>
+          <!-- resistor to D7 -->
+          <path d="M785 116 H805 V285 H560 V310" stroke="#2f9e5b"/>
+          <!-- LED C to GND -->
+          <path d="M645 95 V180 H425" stroke="#1c2321"/>
+        </g>
+        <g fill="#1c2321">
+          <circle cx="260" cy="180" r="5"/><circle cx="260" cy="200" r="5"/><circle cx="425" cy="180" r="5"/>
+        </g>
+      </svg>
+    </div>
+    <p class="caption">Simplified wiring diagram. The full circuit is in <code>diagram.json</code> and can be opened in Wokwi.</p>
+
+    <h3>Pin connections</h3>
+    <table>
+      <tr><th>Component pin</th><th>Arduino pin</th><th>Why</th></tr>
+      <tr><td><span class="dot" style="background:#c8362b"></span>HC-SR04 VCC</td><td class="pin">5V</td><td>Powers the sensor</td></tr>
+      <tr><td><span class="dot" style="background:#2f9e5b"></span>HC-SR04 TRIG</td><td class="pin">D9</td><td>Arduino tells the sensor to send a pulse</td></tr>
+      <tr><td><span class="dot" style="background:#e0a526"></span>HC-SR04 ECHO</td><td class="pin">D10</td><td>Sensor reports when the echo comes back</td></tr>
+      <tr><td><span class="dot" style="background:#1c2321"></span>HC-SR04 GND</td><td class="pin">GND</td><td>Common ground</td></tr>
+      <tr><td><span class="dot" style="background:#7a4fb0"></span>Buzzer +</td><td class="pin">D8</td><td>Arduino plays a tone through it</td></tr>
+      <tr><td><span class="dot" style="background:#1c2321"></span>Buzzer −</td><td class="pin">GND</td><td>Completes the buzzer circuit</td></tr>
+      <tr><td><span class="dot" style="background:#2f9e5b"></span>LED anode (long leg)</td><td class="pin">220 Ω → D7</td><td>The resistor protects the LED</td></tr>
+      <tr><td><span class="dot" style="background:#1c2321"></span>LED cathode (short leg)</td><td class="pin">GND</td><td>Completes the LED circuit</td></tr>
+    </table>
+  </section>
+
+  <!-- 04 HOW IT WORKS -->
+  <section id="how">
+    <div class="num">04</div>
+    <h2>How it works</h2>
+    <p>The HC-SR04 works like a bat: it sends out a sound too high for people to hear and listens for the echo.</p>
+    <ol class="steps">
+      <li>The Arduino sets <code>TRIG</code> HIGH for 10 microseconds. The sensor sends out an ultrasonic pulse.</li>
+      <li>The pulse hits an object and bounces back to the sensor.</li>
+      <li><code>ECHO</code> stays HIGH for as long as the sound was travelling. <code>pulseIn()</code> measures that time.</li>
+      <li>The Arduino turns the time into a distance in centimetres.</li>
+      <li>If the distance is under 50&nbsp;cm, the LED turns on and the buzzer sounds. Otherwise both stay off.</li>
+      <li>The whole loop repeats every 200&nbsp;ms, so the reading is always up to date.</li>
+    </ol>
+
+    <div class="formula">distance = time × 0.034 ÷ 2</div>
+    <p class="caption">0.034 cm/µs is the speed of sound. We divide by 2 because the sound travels to the object <em>and back</em>.</p>
+
+    <div class="zones">
+      <div class="zone alarm">
+        <div class="big">&lt; 50 cm</div>
+        <p>LED on · buzzer sounds at 1000&nbsp;Hz</p>
+      </div>
+      <div class="zone safe">
+        <div class="big">≥ 50 cm</div>
+        <p>LED off · buzzer silent</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 CODE -->
+  <section id="code">
+    <div class="num">05</div>
+    <div class="copy-row">
+      <h2>Code</h2>
+      <button class="copy" onclick="copyCode()">copy code</button>
+    </div>
+<pre id="src"><span class="k">int</span> trigPin = <span class="n">9</span>;
+<span class="k">int</span> echoPin = <span class="n">10</span>;
+<span class="k">int</span> buzzerPin = <span class="n">8</span>;
+<span class="k">int</span> ledPin = <span class="n">7</span>;
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(trigPin, OUTPUT);
+  <span class="f">pinMode</span>(echoPin, INPUT);
+  <span class="f">pinMode</span>(buzzerPin, OUTPUT);
+  <span class="f">pinMode</span>(ledPin, OUTPUT);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="f">digitalWrite</span>(trigPin, HIGH);
+  <span class="f">delayMicroseconds</span>(<span class="n">10</span>);
+  <span class="f">digitalWrite</span>(trigPin, LOW);
+
+  <span class="k">int</span> distance = <span class="f">pulseIn</span>(echoPin, HIGH) * <span class="n">0.034</span> / <span class="n">2</span>;
+
+  <span class="k">if</span> (distance &lt; <span class="n">50</span>) {
+    <span class="f">digitalWrite</span>(ledPin, HIGH);
+    <span class="f">tone</span>(buzzerPin, <span class="n">1000</span>);
+  } <span class="k">else</span> {
+    <span class="f">digitalWrite</span>(ledPin, LOW);
+    <span class="f">noTone</span>(buzzerPin);
+  }
+
+  <span class="f">delay</span>(<span class="n">200</span>);
+}</pre>
+
+    <h3>What each part does</h3>
+    <table>
+      <tr><th>Part</th><th>Explanation</th></tr>
+      <tr><td class="pin">int trigPin = 9 …</td><td>Gives each pin a name so the code is easier to read.</td></tr>
+      <tr><td class="pin">setup()</td><td>Runs once at start. TRIG, the buzzer and the LED are <b>OUTPUT</b> (Arduino sends signals). ECHO is <b>INPUT</b> (Arduino reads it).</td></tr>
+      <tr><td class="pin">digitalWrite(trigPin…)</td><td>Sends the 10 µs trigger pulse that makes the sensor fire.</td></tr>
+      <tr><td class="pin">pulseIn(echoPin, HIGH)</td><td>Measures how long ECHO stays HIGH, which is the travel time of the sound.</td></tr>
+      <tr><td class="pin">* 0.034 / 2</td><td>Converts the time to centimetres.</td></tr>
+      <tr><td class="pin">if (distance &lt; 50)</td><td>Decides whether to warn: LED + <code>tone()</code> on, or LED + <code>noTone()</code> off.</td></tr>
+      <tr><td class="pin">delay(200)</td><td>Waits 0.2 s before measuring again.</td></tr>
+    </table>
+  </section>
+
+  <!-- 06 TESTING -->
+  <section id="testing">
+    <div class="num">06</div>
+    <h2>Testing</h2>
+    <p>The system was tested in Wokwi by clicking the HC-SR04 and moving its distance slider.</p>
+    <table>
+      <tr><th>Distance set</th><th>LED</th><th>Buzzer</th></tr>
+      <tr><td class="pin">200 cm</td><td>Off</td><td>Silent</td></tr>
+      <tr><td class="pin">100 cm</td><td>Off</td><td>Silent</td></tr>
+      <tr><td class="pin">50 cm</td><td>Off</td><td>Silent</td></tr>
+      <tr><td class="pin">40 cm</td><td>On</td><td>Sounds</td></tr>
+      <tr><td class="pin">10 cm</td><td>On</td><td>Sounds</td></tr>
+    </table>
+
+    <h3>Possible changes</h3>
+    <table>
+      <tr><th>Change</th><th>What to edit</th></tr>
+      <tr><td>Different warning distance</td><td><code>distance &lt; 50</code> → e.g. <code>distance &lt; 30</code></td></tr>
+      <tr><td>Higher or lower beep</td><td><code>tone(buzzerPin, 1000)</code> → e.g. <code>2000</code></td></tr>
+      <tr><td>Move the LED to another pin</td><td><code>ledPin = 7</code> → e.g. <code>6</code>, and move the wire</td></tr>
+      <tr><td>Beeping instead of a constant sound</td><td>Add <code>delay</code>, <code>noTone</code> and LED off inside the <code>if</code></td></tr>
+    </table>
+  </section>
+
+  <!-- 07 CONCLUSION -->
+  <section id="conclusion">
+    <div class="num">07</div>
+    <h2>Conclusion</h2>
+    <p>The Ultrasonic Parking Sensor measures distance reliably and warns with light and sound when an object comes closer than 50&nbsp;cm. The project showed how an ultrasonic sensor uses the travel time of sound to measure distance, and how an Arduino can use that reading to control outputs.</p>
+    <p>Future improvements could include beeping faster as the object gets closer, adding a green LED for "safe", or showing the distance on an LCD screen.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Ultrasonic Parking Sensor · Kunal Kavitha Anil · Riga Nordic University · 2026
+  </div>
+</footer>
+
+<script>
+  function copyCode() {
+    var text = document.getElementById('src').innerText;
+    var btn = document.querySelector('.copy');
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'copied ✓';
+        setTimeout(function () { btn.textContent = 'copy code'; }, 1500);
+      });
+    } catch (e) {}
+  }
+</script>
+</body>
+</html>
